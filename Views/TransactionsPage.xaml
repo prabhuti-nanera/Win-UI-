@@ -1,0 +1,36 @@
+<Page
+    x:Class="PersonalFinanceManager.Views.TransactionsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:vm="using:PersonalFinanceManager.ViewModels"
+    xmlns:models="using:PersonalFinanceManager.Models">
+
+    <Page.DataContext>
+        <vm:TransactionsViewModel />
+    </Page.DataContext>
+
+    <StackPanel Padding="20">
+        <TextBlock Text="Transactions" FontSize="24" Margin="0,0,0,20" />
+
+        <ListView x:Name="TransactionsList"
+                  ItemsSource="{Binding Transactions}"
+                  SelectedItem="{Binding SelectedTransaction, Mode=TwoWay}"
+                  Height="400">
+            <ListView.ItemTemplate>
+                <DataTemplate x:DataType="models:Transaction">
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                        <TextBlock Text="{x:Bind Date, StringFormat='{}{0:MM/dd/yyyy}'}" Width="120" />
+                        <TextBlock Text="{x:Bind Description}" Width="200" />
+                        <TextBlock Text="{x:Bind Amount, StringFormat='{}{0:C}'}" Width="100" />
+                        <TextBlock Text="{x:Bind Category}" Width="150" />
+                    </StackPanel>
+                </DataTemplate>
+            </ListView.ItemTemplate>
+        </ListView>
+
+        <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,20,0,0">
+            <Button Content="Add Example Transaction" Click="AddTransaction_Click" />
+            <Button Content="Delete Selected" Click="DeleteSelected_Click" />
+        </StackPanel>
+    </StackPanel>
+</Page>

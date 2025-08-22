@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "PersonalFinanceManager (Package)": {
+      "commandName": "MsixPackage"
+    },
+    "PersonalFinanceManager (Unpackaged)": {
+      "commandName": "Project"
+    }
+  }
+}
