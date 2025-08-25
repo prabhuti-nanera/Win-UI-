@@ -1,5 +1,6 @@
 ﻿using System.ComponentModel;
 using System.Runtime.CompilerServices;
+using Microsoft.UI.Xaml;
 
 namespace PersonalFinanceManager.ViewModels
 {
@@ -16,14 +17,14 @@ namespace PersonalFinanceManager.ViewModels
                 {
                     _isDarkTheme = value;
                     OnPropertyChanged();
+                    Application.Current.RequestedTheme = value ? ApplicationTheme.Dark : ApplicationTheme.Light;
                 }
             }
         }
 
         public SettingsViewModel()
         {
-            // Load saved theme setting or default to false
-            _isDarkTheme = false;
+            _isDarkTheme = Application.Current.RequestedTheme == ApplicationTheme.Dark;
         }
 
         public event PropertyChangedEventHandler? PropertyChanged;

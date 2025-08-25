@@ -1,20 +1,14 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using PersonalFinanceManager.Models;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.Linq;
 using System.Runtime.CompilerServices;
-using PersonalFinanceManager.Models;
-using PersonalFinanceManager.Services;
 
 namespace PersonalFinanceManager.ViewModels
 {
     public class TransactionsViewModel : INotifyPropertyChanged
     {
-        private readonly DataService _dataService;
-        public ObservableCollection<Transaction> Transactions => _dataService.Transactions;
+        public ObservableCollection<Transaction> Transactions => App.DataService.Transactions;
 
         private Transaction? _selectedTransaction;
         public Transaction? SelectedTransaction
@@ -32,19 +26,35 @@ namespace PersonalFinanceManager.ViewModels
 
         public TransactionsViewModel()
         {
-            _dataService = new DataService();
         }
 
-        public void AddTransaction(Transaction transaction)
+        public async void AddTransaction(Transaction transaction)
         {
-            _dataService.Transactions.Add(transaction);
+            App.DataService.Transactions.Add(transaction);
             OnPropertyChanged(nameof(Transactions));
+            await App.DataService.SaveAsync();
         }
 
-        public void DeleteTransaction(Transaction transaction)
+        public async void DeleteTransaction(Transaction transaction)
         {
-            _dataService.Transactions.Remove(transaction);
+            App.DataService.Transactions.Remove(transaction);
             OnPropertyChanged(nameof(Transactions));
+            await App.DataService.SaveAsync();
+        }
+
+        public async void UpdateTransaction(Transaction updatedTransaction)
+        {
+            var existing = Transactions.FirstOrDefault(t => t.Id == updatedTransaction.Id);
+            if (existing != null)
+            {
+                existing.Description = updatedTransaction.Description;
+                existing.Amount = updatedTransaction.Amount;
+                existing.Date = updatedTransaction.Date;
+                existing.Category = updatedTransaction.Category;
+                existing.IsIncome = updatedTransaction.IsIncome;
+                OnPropertyChanged(nameof(Transactions));
+                await App.DataService.SaveAsync();
+            }
         }
 
         public event PropertyChangedEventHandler? PropertyChanged;
@@ -54,4 +64,3 @@ namespace PersonalFinanceManager.ViewModels
         }
     }
 }
-

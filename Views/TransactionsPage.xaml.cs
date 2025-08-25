@@ -1,48 +1,113 @@
-﻿using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
-using System.Runtime.InteropServices.WindowsRuntime;
-using Microsoft.UI.Xaml;
-using Microsoft.UI.Xaml.Controls;
-using Microsoft.UI.Xaml.Controls.Primitives;
-using Microsoft.UI.Xaml.Data;
-using Microsoft.UI.Xaml.Input;
-using Microsoft.UI.Xaml.Media;
-using Microsoft.UI.Xaml.Navigation;
-using Microsoft.UI.Xaml.Shapes;
-using Windows.ApplicationModel;
-using Windows.ApplicationModel.Activation;
-using Windows.Foundation;
-using Windows.Foundation.Collections;
-using Microsoft.UI.Xaml;
+﻿using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using PersonalFinanceManager.Models;
 using PersonalFinanceManager.ViewModels;
+using System;
 
 namespace PersonalFinanceManager.Views
 {
     public sealed partial class TransactionsPage : Page
     {
-        private TransactionsViewModel ViewModel => (TransactionsViewModel)DataContext;
+        public TransactionsViewModel ViewModel { get; set; }
 
         public TransactionsPage()
         {
             this.InitializeComponent();
+            ViewModel = new TransactionsViewModel();
+            this.DataContext = ViewModel;
         }
 
-        private void AddTransaction_Click(object sender, RoutedEventArgs e)
+        private async void AddTransaction_Click(object sender, RoutedEventArgs e)
         {
-            var newTransaction = new Transaction
+            ContentDialog dialog = new ContentDialog
             {
-                Id = ViewModel.Transactions.Count + 1,
-                Date = System.DateTime.Now,
-                Description = "New Transaction",
-                Amount = 100m,
-                Category = "Misc",
-                IsIncome = false
+                Title = "Add Transaction",
+                PrimaryButtonText = "Add",
+                SecondaryButtonText = "Cancel"
             };
-            ViewModel.AddTransaction(newTransaction);
+
+            StackPanel panel = new StackPanel { Spacing = 8 };
+
+            TextBox descriptionBox = new TextBox { Header = "Description" };
+            panel.Children.Add(descriptionBox);
+
+            NumberBox amountBox = new NumberBox { Header = "Amount" };
+            panel.Children.Add(amountBox);
+
+            DatePicker datePicker = new DatePicker { Header = "Date", Date = DateTimeOffset.Now };
+            panel.Children.Add(datePicker);
+
+            TextBox categoryBox = new TextBox { Header = "Category" };
+            panel.Children.Add(categoryBox);
+
+            ToggleSwitch isIncomeSwitch = new ToggleSwitch { Header = "Is Income" };
+            panel.Children.Add(isIncomeSwitch);
+
+            dialog.Content = panel;
+
+            var result = await dialog.ShowAsync();
+
+            if (result == ContentDialogResult.Primary)
+            {
+                var newTransaction = new Transaction
+                {
+                    Id = ViewModel.Transactions.Count + 1,
+                    Description = descriptionBox.Text,
+                    Amount = (decimal)amountBox.Value,
+                    Date = datePicker.Date.DateTime,
+                    Category = categoryBox.Text,
+                    IsIncome = isIncomeSwitch.IsOn
+                };
+                ViewModel.AddTransaction(newTransaction);
+            }
+        }
+
+        private async void EditSelected_Click(object sender, RoutedEventArgs e)
+        {
+            if (ViewModel.SelectedTransaction != null)
+            {
+                ContentDialog dialog = new ContentDialog
+                {
+                    Title = "Edit Transaction",
+                    PrimaryButtonText = "Save",
+                    SecondaryButtonText = "Cancel"
+                };
+
+                StackPanel panel = new StackPanel { Spacing = 8 };
+
+                TextBox descriptionBox = new TextBox { Header = "Description", Text = ViewModel.SelectedTransaction.Description };
+                panel.Children.Add(descriptionBox);
+
+                NumberBox amountBox = new NumberBox { Header = "Amount", Value = (double)ViewModel.SelectedTransaction.Amount };
+                panel.Children.Add(amountBox);
+
+                DatePicker datePicker = new DatePicker { Header = "Date", Date = ViewModel.SelectedTransaction.Date };
+                panel.Children.Add(datePicker);
+
+                TextBox categoryBox = new TextBox { Header = "Category", Text = ViewModel.SelectedTransaction.Category };
+                panel.Children.Add(categoryBox);
+
+                ToggleSwitch isIncomeSwitch = new ToggleSwitch { Header = "Is Income", IsOn = ViewModel.SelectedTransaction.IsIncome };
+                panel.Children.Add(isIncomeSwitch);
+
+                dialog.Content = panel;
+
+                var result = await dialog.ShowAsync();
+
+                if (result == ContentDialogResult.Primary)
+                {
+                    var updated = new Transaction
+                    {
+                        Id = ViewModel.SelectedTransaction.Id,
+                        Description = descriptionBox.Text,
+                        Amount = (decimal)amountBox.Value,
+                        Date = datePicker.Date.DateTime,
+                        Category = categoryBox.Text,
+                        IsIncome = isIncomeSwitch.IsOn
+                    };
+                    ViewModel.UpdateTransaction(updated);
+                }
+            }
         }
 
         private void DeleteSelected_Click(object sender, RoutedEventArgs e)

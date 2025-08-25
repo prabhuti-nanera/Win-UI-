@@ -1,10 +1,9 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Collections.ObjectModel;
+using System.Text.Json;
+using System.Threading.Tasks;
 using PersonalFinanceManager.Models;
+using Windows.Storage;
 
 namespace PersonalFinanceManager.Services
 {
@@ -12,27 +11,70 @@ namespace PersonalFinanceManager.Services
     {
         public ObservableCollection<Transaction> Transactions { get; } = new ObservableCollection<Transaction>();
 
-        public DataService()
+        private const string FileName = "transactions.json";
+
+        public async Task LoadAsync()
         {
-            // Sample demo data
-            Transactions.Add(new Transaction
+            try
             {
-                Id = 1,
-                Date = DateTime.Now.AddDays(-3),
-                Description = "Salary",
-                Amount = 5000,
-                Category = "Income",
-                IsIncome = true
-            });
-            Transactions.Add(new Transaction
+                StorageFolder localFolder = ApplicationData.Current.LocalFolder;
+                StorageFile file = await localFolder.TryGetItemAsync(FileName) as StorageFile;
+                if (file != null)
+                {
+                    string json = await FileIO.ReadTextAsync(file);
+                    var loadedTransactions = JsonSerializer.Deserialize<ObservableCollection<Transaction>>(json);
+                    if (loadedTransactions != null)
+                    {
+                        Transactions.Clear();
+                        foreach (var t in loadedTransactions)
+                        {
+                            Transactions.Add(t);
+                        }
+                    }
+                }
+                else
+                {
+                    // Add initial data if no file exists
+                    Transactions.Add(new Transaction
+                    {
+                        Id = 1,
+                        IsIncome = true,
+                        Description = "Salary",
+                        Amount = 5000m,
+                        Date = DateTime.Now,
+                        Category = "Income"
+                    });
+                    Transactions.Add(new Transaction
+                    {
+                        Id = 2,
+                        IsIncome = false,
+                        Description = "Groceries",
+                        Amount = -150m,
+                        Date = DateTime.Now.AddDays(-1),
+                        Category = "Expense"
+                    });
+                    await SaveAsync();
+                }
+            }
+            catch (Exception)
             {
-                Id = 2,
-                Date = DateTime.Now.AddDays(-1),
-                Description = "Groceries",
-                Amount = 150,
-                Category = "Expense",
-                IsIncome = false
-            });
+                // Handle load error (e.g., log or ignore)
+            }
+        }
+
+        public async Task SaveAsync()
+        {
+            try
+            {
+                StorageFolder localFolder = ApplicationData.Current.LocalFolder;
+                StorageFile file = await localFolder.CreateFileAsync(FileName, CreationCollisionOption.ReplaceExisting);
+                string json = JsonSerializer.Serialize(Transactions);
+                await FileIO.WriteTextAsync(file, json);
+            }
+            catch (Exception)
+            {
+                // Handle save error
+            }
         }
     }
 }

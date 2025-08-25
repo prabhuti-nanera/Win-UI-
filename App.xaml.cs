@@ -1,20 +1,24 @@
 ﻿using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using PersonalFinanceManager.Services;
+using System.Threading.Tasks;
 
 namespace PersonalFinanceManager
 {
-    public partial class App : Application
+    public sealed partial class App : Application
     {
-        private Window? _window;
+        public static DataService DataService { get; } = new DataService();
 
         public App()
         {
             this.InitializeComponent();
         }
 
-        protected override void OnLaunched(Microsoft.UI.Xaml.LaunchActivatedEventArgs args)
+        protected override async void OnLaunched(Microsoft.UI.Xaml.LaunchActivatedEventArgs args)
         {
-            _window = new MainWindow();
-            _window.Activate();
+            await DataService.LoadAsync();
+            Window window = new MainWindow();
+            window.Activate();
         }
     }
 }
